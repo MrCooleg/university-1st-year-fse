@@ -146,3 +146,35 @@ for i in range(len(commands)):
             substring += ', '.join(missing)
 
             output.append(substring)
+    elif command == 'mode':
+        #получаем имя проверяемого белка
+        protein = commands[i].split('\t')[1]
+
+        #завершаем строку аргументом и добавляем её в вывод
+        string += protein
+        output.append(string)
+        output.append('amino-acid occurs:')
+
+        #если белок найден
+        if protein in proteins:
+            #получаем последовательность аминокислот
+            sequence = aminoacid_sequences[proteins.index(protein)]
+
+            #ищем самую частую аминокислоту в последовательности:
+            #сортируем буквы в строке по алфавиту для того, чтобы, если разные аминокислоты будут найдены
+            #одинаковое количество раз, то была выведена первая по алфавиту
+            most_common = max(sorted(set(sequence)), key=sequence.count)
+            count = sequence.count(most_common)
+
+            #добавляем в вывод
+            output.append(f'{str(most_common): <10} {count}')
+        #если нет, указываем, что он не найден
+        else:
+            output.append(f'MISSING: {protein}')
+
+    output.append('-' * 74)
+
+#формируем файл вывода
+with open(f'genedata.{num1}.txt', 'w') as file3:
+    for line in output:
+        file3.write(f'{line}\n')
