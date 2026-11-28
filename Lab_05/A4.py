@@ -1,4 +1,5 @@
 import re
+from itertools import zip_longest
 
 #задаём метод преобразования сжатой строки в развёрнутую
 def decompress(text):
@@ -113,3 +114,35 @@ for i in range(len(commands)):
 
         if found == 0:
             output.append('NOT FOUND')
+    elif command == 'diff':
+        #получаем имена белков для сравнения
+        protein1 = commands[i].split('\t')[1]
+        protein2 = commands[i].split('\t')[2]
+
+        #завершаем строку аргументами и добавляем её в вывод
+        string += f'{protein1}   {protein2}'
+        output.append(string)
+        output.append('amino-acids difference:')
+
+        #если оба белка найдены
+        if protein1 in proteins and protein2 in proteins:
+            #получаем цепочки аминокислот для сравнения
+            sequence1 = aminoacid_sequences[proteins.index(protein1)]
+            sequence2 = aminoacid_sequences[proteins.index(protein2)]
+
+            #получаем количество отличий в цепочках
+            diffs = sum(a != b for a, b in zip_longest(sequence1, sequence2))
+
+            #добавляем его в вывод
+            output.append(diffs)
+        #если нет, сравнение невозможно, добавляем в вывод ненайденный белок
+        else:
+            substring = 'MISSING: '
+
+            #проверяем каждый белок на отсутствие
+            missing = [p for p in (protein1, protein2) if p not in proteins]
+
+            #собираем список отсутствующих белков через разделительную строку
+            substring += ', '.join(missing)
+
+            output.append(substring)
