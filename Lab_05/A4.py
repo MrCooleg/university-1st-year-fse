@@ -1,5 +1,20 @@
 import re
 
+#задаём метод преобразования сжатой строки в развёрнутую
+def decompress(text):
+    #с помощью регулярных выражений ищем пары "число-буква" или просто символ "буква"
+    pairs = re.findall(r'(\d*)(\D)', text)
+
+    #собираем строку результата, проходимся по каждому найденному элементу поиска
+    result = ''
+    for num, char in pairs:
+        #если число было перед буквой прибавляем к строке количество букв равное числу,
+        #иначе прибавляем 1 букву
+        multiplier = int(num) if num else 1
+        result += char * multiplier
+
+    return result
+
 input_string = 'Введите имя файла последовательностей аминокислот: '
 
 #открываем файл последовательностей
@@ -59,3 +74,42 @@ proteins = []
 organisms = []
 aminoacid_sequences = []
 output = []
+
+#читаем значения каждой строки двух файлов и записываем их в нужные списки
+for line in sequences:
+    proteins.append(line.split('\t')[0])
+    organisms.append(line.split('\t')[1])
+    aminoacid_sequences.append(decompress(line.split('\t')[2])) #расшифровываем каждую строку
+
+#сразу формируем вывод, выполняя нужные команды
+output.append('Dikevich Egor')
+output.append('Genetic Searching')
+output.append('-' * 74)
+for i in range(len(commands)):
+    #получаем команду
+    command = commands[i].split('\t')[0]
+
+    #собираем строку с номером операции, названием команды и аргументами для вывода:
+    #количество аргументов разное, заранее известны только номер операции и имя команды
+    string = f'{(i + 1):0>3}   {command}   '
+
+    #проверяем имя команды
+    if command == 'search':
+        #получаем искомую последовательность, сразу расшифровываем её
+        sequence = decompress(commands[i].split('\t')[1])
+
+        #завершаем строку аргументом и добавляем её в вывод
+        string += sequence
+        output.append(string)
+        output.append('organism' + (' ' * 22) + 'protein')
+
+        #перебираем каждую последовательность аминокислот
+        found = 0
+
+        for j in range(len(aminoacid_sequences)):
+            if sequence in aminoacid_sequences[j]:
+                output.append(f'{organisms[j]: <29} {proteins[j]}')
+                found += 1
+
+        if found == 0:
+            output.append('NOT FOUND')
